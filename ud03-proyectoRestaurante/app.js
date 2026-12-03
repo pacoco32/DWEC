@@ -39,7 +39,7 @@ const cuenta = {
 
   restaurante,
 
-  // Exigencia propia del ámbito: cada factura tiene una mesa asignada.
+  //Exigencia propia del ámbito: cada factura tiene una mesa asignada.
   mesa: {
     numero: 5,
     zona: {
@@ -181,3 +181,76 @@ pintarFicha("#oferta", `Factura ${duplicado.numero}`, {
 
 console.log("Copia superficial:", copiaSuperficial.cliente === cuenta.cliente);
 console.log("Duplicado:", duplicado.cliente === cuenta.cliente);
+
+/*Punto 1.3*/
+/*1- Escribe un objeto operaciones con los métodos calcularBase(), calcularIva() y calcularTotal(), usando this. */
+/*Añade calcularPorComensal(): total ÷ comensales. Muéstralo en la ficha. */
+const operaciones = {
+  calcularBase() {
+    return this.comensales * this.precio_menu;
+  },
+  calcularIva() {
+    return this.calcularBase() * configuracion.iva;
+  },
+  calcularTotal() {
+    return this.calcularBase() + this.calcularIva();
+  },
+  calcularPorComensal() {
+    return this.calcularTotal() / this.comensales;
+  }
+};
+
+/*2- Asigna esos métodos a la factura y al duplicado después de duplicar, porque structuredClone() da error si el objeto contiene funciones. */
+cuenta.calcularBase = operaciones.calcularBase;
+cuenta.calcularIva = operaciones.calcularIva;
+cuenta.calcularTotal = operaciones.calcularTotal;
+cuenta.calcularPorComensal = operaciones.calcularPorComensal;
+
+cuenta2.calcularBase = operaciones.calcularBase;
+cuenta2.calcularIva = operaciones.calcularIva;
+cuenta2.calcularTotal = operaciones.calcularTotal;
+cuenta2.calcularPorComensal = operaciones.calcularPorComensal;
+
+console.log(cuenta.calcularBase());   // 70
+console.log(cuenta2.calcularBase()); // 70
+
+/*3- Muestra en las dos fichas la base, el IVA y el total. Agrupa el código que pinta las fichas en una función pintarFacturas() */
+function pintarFacturas() {
+  pintarFicha("#ficha-principal", `Factura ${cuenta.numero}`, {
+    Fecha: cuenta.fecha,
+    Cliente: cuenta.cliente.nombre,
+    NIF: cuenta.cliente.nif,
+    Restaurante: cuenta.restaurante.nombre,
+    Concepto: cuenta.concepto,
+    Comensales: cuenta.comensales,
+    "Precio unitario": `${cuenta.precioUnitario} ${configuracion.moneda}`,
+    Base: `${cuenta.calcularBase()} ${configuracion.moneda}`,
+    IVA: `${cuenta.calcularIva()} ${configuracion.moneda}`,
+    Total: `${cuenta.calcularTotal()} ${configuracion.moneda}`
+  });
+
+  pintarFicha("#oferta", `Factura ${cuenta2.numero}`, {
+    Cliente: cuenta2.cliente.nombre,
+    Email: cuenta2.cliente.email,
+    Concepto: cuenta2.concepto,
+    Comensales: cuenta2.comensales,
+    Total: `${cuenta2.calcularTotal()} ${configuracion.moneda}`
+  });
+}
+//Llamada a la función para pintar las facturas en pantalla.
+pintarFacturas();
+
+/*4- Al pulsar «Recalcular total», suma una unidad a la factura principal, vuelve a pintar y muestra el total con mostrarEstado(). Usa una función flecha como manejador. */
+const botonRecalcular = document.querySelector("#recalcular");
+/*botonRecalcular.addEventListener("click", factura.calcularTotal);*/
+//No funciona porque al pasar la función directamente, se pierde el contexto de this, 
+//y this ya no apunta a la factura, sino al botón que disparó el evento. Por eso necesitamos usar una función flecha para mantener el contexto correcto.
+
+/*5- Deja comentada la versión incorrecta (addEventListener("click", factura.calcularTotal)) y explica en el comentario por qué falla */
+botonRecalcular.addEventListener("click", () => {
+  cuenta.comensales++;
+  pintarFacturas();
+  mostrarEstado(`Total recalculado: ${cuenta.calcularTotal()} ${configuracion.moneda}`);
+});
+//La funcion flecha mantiene el contexto de this, permitiendo que los métodos de la factura 
+//funcionen correctamente al ser llamados desde el evento del botón.
