@@ -238,7 +238,7 @@ console.log(duplicado.calcularBase()); // 140
 /*3- Muestra en las dos fichas la base, el IVA y el total.
 Agrupa el código que pinta las fichas en una función pintarFacturas().*/
 
-function pintarFacturas() {
+/*function pintarFacturas() {
 
   pintarFicha("#ficha-principal", `Factura ${cuenta.numero}`, {
     Fecha: cuenta.fecha,
@@ -252,7 +252,7 @@ function pintarFacturas() {
     IVA: `${cuenta.calcularIva()} ${configuracion.moneda}`,
     Total: `${cuenta.calcularTotal()} ${configuracion.moneda}`,
     "Precio por comensal": `${cuenta.calcularPorComensal()} ${configuracion.moneda}`
-  });
+  });*/
 
   pintarFicha("#oferta", `Factura ${cuenta2.numero}`, {
     Fecha: cuenta2.fecha,
@@ -269,7 +269,7 @@ function pintarFacturas() {
 
   });
 
-}
+
 
 // Llamada a la función para pintar las facturas en pantalla.
 pintarFacturas();
@@ -317,3 +317,68 @@ cuenta.enviarPorEmail?.(); //Como no se llama no hay error, aunque no exista
 console.log(cuenta.reserva?.hora??"Sin reserva"); //Como no existe reserva, devuelve "Sin reserva"
 cuenta.aplicarPromocion?.(); //Como no se llama no hay error, aunque no exista
 
+/*Punto 1.5*/
+
+/*1- Escribe calcularTotales(factura), que devuelva un objeto { base, iva, total } */
+function calcularTotales(factura) {
+  return {
+    base: factura.calcularBase(),
+    iva: factura.calcularIva(),
+    total: factura.calcularTotal()
+  };
+}
+
+/*2- Escribe pintarResumen(selector, factura, totales) desestructurando los dos objetos en los parámetros. Incluye el cliente anidado y un valor predeterminado para el teléfono. */
+function pintarResumen(
+  selector,
+  {
+    numero,
+    fecha,
+    cliente: { nombre, nif, telefono = "Sin indicar" },
+    mesa: {
+      numero: numeroMesa,
+      zona: { nombre: zona } = { nombre: "salón" }
+    },
+    comensales = 1
+  },
+  { base, iva, total }
+) {
+
+  // Desestructuramos la fecha.
+  const [año, mes, dia] = fecha.split("-");
+
+  // Convertimos la fecha a formato dd/mm/aaaa.
+  const fechaFormateada = `${dia}/${mes}/${año}`;
+
+  pintarFicha(selector, `Resumen de la factura ${numero}`, {
+    Fecha: fechaFormateada,
+    Cliente: nombre,
+    NIF: nif,
+    Teléfono: telefono,
+    Base: `${base} ${configuracion.moneda}`,
+    IVA: `${iva} ${configuracion.moneda}`,
+    Total: `${total} ${configuracion.moneda}`,
+    Mesa: numeroMesa,
+    Zona: zona,
+    Comensales: comensales
+  });
+}
+
+
+/*3- Muestra la fecha en formato dd/mm/aaaa desestructurando el array que devuelve fecha.split("-").*/
+/*const [año, mes, dia] = cuenta.fecha.split("-");
+const fechaFormateada = `${dia}/${mes}/${año}`;
+console.log(fechaFormateada); // 02/12/2026*/
+
+/*4- Reescribe pintarFacturas() para que llame dos veces a pintarResumen(), una por factura. */
+function pintarFacturas() {
+  
+  const totalesCuenta = calcularTotales(cuenta);
+  const totalesCuenta2 = calcularTotales(cuenta2);
+
+  pintarResumen("#ficha-principal", cuenta, totalesCuenta);
+  pintarResumen("#oferta", cuenta2, totalesCuenta2);
+}
+
+//Llamada a la función para pintar las facturas en pantalla.
+pintarFacturas();
