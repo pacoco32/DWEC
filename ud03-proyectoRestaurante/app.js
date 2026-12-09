@@ -255,19 +255,16 @@ function pintarFacturas() {
   });
 
   pintarFicha("#oferta", `Factura ${cuenta2.numero}`, {
-
     Fecha: cuenta2.fecha,
     Cliente: cuenta2.cliente.nombre,
     NIF: cuenta2.cliente.nif,
     Restaurante: cuenta2.restaurante.nombre,
     Concepto: cuenta2.concepto,
     Comensales: cuenta2.comensales,
-
     "Precio unitario": `${cuenta2.precio_menu} ${configuracion.moneda}`,
     Base: `${cuenta2.calcularBase()} ${configuracion.moneda}`,
     IVA: `${cuenta2.calcularIva()} ${configuracion.moneda}`,
     Total: `${cuenta2.calcularTotal()} ${configuracion.moneda}`,
-
     "Precio por comensal": `${cuenta2.calcularPorComensal()} ${configuracion.moneda}`
 
   });
@@ -299,3 +296,24 @@ botonRecalcular.addEventListener("click", () => {
 
 // La función flecha permite llamar al método de la factura
 // manteniendo el contexto correcto de this.
+
+/*Punto 1.4*/
+
+/*1- Comprueba en la consola que leer una propiedad dentro de algo que no existe provoca un TypeError. Después, deja esa línea comentada */
+//console.log(factura.cliente.direccion.ciudad);
+
+/*2- Implementa un control de errores para manejar el caso en que una propiedad no existe. */
+console.log(cuenta.cliente.direccion?.ciudad);
+console.log(cuenta2.cliente.direccion?.ciudad ?? "Sin indicar");
+
+/*3- Añade una dirección de envío solo al duplicado y comprueba que cada ficha muestra lo que le corresponde. */
+duplicado.cliente.direccion = { calle: "Falsa 123", ciudad: "Jaén" };
+console.log(duplicado.cliente.direccion?.ciudad ?? "Sin indicar");
+
+/*4- Llama con ?.() a un método que no exista y comprueba que no se produce ningún error. */
+cuenta.enviarPorEmail?.(); //Como no se llama no hay error, aunque no exista
+
+/*Requisito */
+console.log(cuenta.reserva?.hora??"Sin reserva"); //Como no existe reserva, devuelve "Sin reserva"
+cuenta.aplicarPromocion?.(); //Como no se llama no hay error, aunque no exista
+
